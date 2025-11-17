@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk & Insurance Consultants - AI Survey Results Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 3px solid #2B4C7E;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 400px;
+            height: auto;
+        }
+
+        h1 {
+            color: #2B4C7E;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: #2B4C7E;
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2B4C7E;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-header {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #2B4C7E;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2B4C7E;
+        }
+
+        .section-header:first-of-type {
+            margin-top: 0;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-container.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container.hidden {
+            display: none;
+        }
+
+        .chart-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2B4C7E;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .download-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #2B4C7E;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: background 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            background: #1a2f4f;
+        }
+
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #2B4C7E;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            min-width: 200px;
+            transition: border-color 0.2s;
+        }
+
+        .filter-select:hover {
+            border-color: #1a2f4f;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #1a2f4f;
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .filter-section {
+                padding: 15px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            header {
+                padding: 20px 15px;
+            }
+
+            .logo-container img {
+                max-width: 250px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .subtitle {
+                font-size: 0.9em;
+            }
+
+            .stats-bar {
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px 15px;
+            }
+
+            .stat-number {
+                font-size: 2.5em;
+            }
+
+            .stat-label {
+                font-size: 0.85em;
+            }
+
+            .section-header {
+                font-size: 1.2em;
+                margin: 30px 0 15px 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .chart-container {
+                padding: 15px;
+            }
+
+            .chart-container.full-width {
+                grid-column: 1;
+            }
+
+            .chart-title {
+                font-size: 1em;
+            }
+
+            canvas {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="assets/images/logo.png" alt="Risk & Insurance Consultants Logo">
+            </div>
+            <h1>AI Survey Results</h1>
+            <p class="subtitle">AI Readiness & Adoption Analysis - November 2025</p>
+            <div class="download-buttons">
+                <a href="insights.html" class="download-btn">
+                    <svg fill="currentColor" viewBox="0 0 20 20" style="width: 16px; height: 16px;"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path></svg>
+                    View Key Insights
+                </a>
+                <a href="competency-matrix.html" class="download-btn">
+                    <svg fill="currentColor" viewBox="0 0 20 20" style="width: 16px; height: 16px;"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path></svg>
+                    AI Competency Matrix
+                </a>
+                <a href="survey-data-combined.csv" download class="download-btn">
+                    <svg fill="currentColor" viewBox="0 0 20 20" style="width: 16px; height: 16px;"><path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z"/></svg>
+                    Download Survey Data (CSV)
+                </a>
+            </div>
+        </header>
+
+        <div class="filter-section">
+            <label for="departmentFilter" class="filter-label">Filter by Department:</label>
+            <select id="departmentFilter" class="filter-select">
+                <option value="all">All Departments</option>
+                <option value="Leadership">Leadership</option>
+                <option value="Production / Sales">Production / Sales</option>
+                <option value="Support / Account Management">Support / Account Management</option>
+            </select>
+            <span id="filterInfo" style="color: #666; font-size: 0.9em; margin-left: auto;"></span>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number" id="totalResponses">40</div>
+                <div class="stat-label">Total Responses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgComfort">8.5</div>
+                <div class="stat-label">Avg. Comfort Level</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="dailyUsers">28%</div>
+                <div class="stat-label">Daily Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="weeklyUsers">40%</div>
+                <div class="stat-label">Weekly Users</div>
+            </div>
+        </div>
+
+        <!-- Usage & Adoption Section -->
+        <h2 class="section-header">Usage & Adoption</h2>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h2 class="chart-title">AI Usage Frequency</h2>
+                <canvas id="usageFrequencyChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Organizational AI Usage Status</h2>
+                <canvas id="orgUsageChart"></canvas>
+            </div>
+
+            <div class="chart-container full-width" id="frequencyByDeptContainer">
+                <h2 class="chart-title">Frequency of Use by Department</h2>
+                <canvas id="frequencyByDeptChart"></canvas>
+            </div>
+
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Frequency of Use by Age Group</h2>
+                <canvas id="frequencyByAgeChart"></canvas>
+            </div>
+
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Most Used AI Tools</h2>
+                <canvas id="toolsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Demographics & Readiness Section -->
+        <h2 class="section-header">Demographics & Readiness</h2>
+        <div class="charts-grid">
+            <div class="chart-container" id="departmentContainer">
+                <h2 class="chart-title">Department Distribution</h2>
+                <canvas id="departmentChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Age Range Distribution</h2>
+                <canvas id="ageChart"></canvas>
+            </div>
+
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Comfort Level with AI Tools</h2>
+                <canvas id="comfortChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Priorities & Concerns Section -->
+        <h2 class="section-header">Priorities & Concerns</h2>
+        <div class="charts-grid">
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Top 60-Day AI Priorities</h2>
+                <canvas id="prioritiesChart"></canvas>
+            </div>
+
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Top Concerns About AI</h2>
+                <canvas id="concernsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Industry-Specific Insights Section -->
+        <h2 class="section-header">Industry-Specific Insights</h2>
+        <div class="charts-grid">
+            <div class="chart-container full-width">
+                <h2 class="chart-title">Insurance-Specific Use Case Themes</h2>
+                <canvas id="themesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Survey data embedded directly (no external fetch required)
+        let currentFilter = 'all';
+        let chartInstances = {};
+        const surveyData = [
+        {
+                "Submission ID": "VLy1JON",
+                "Respondent ID": "5BjXLRb",
+                "Submitted at": "2025-11-11 16:28:15",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "Client data privacy and security, People might misuse it (cheating / shortcuts), Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster, Save time on admin, reporting & compliance documentation, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Automate meeting notes and summaries, Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Save time by searching documents to find specific information. Formalize training materials to a tangible document to reuse. Automate simple but yet repetitive processes that take up daily time.",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "eqPxBqJ",
+                "Respondent ID": "KY5pJ0V",
+                "Submitted at": "2025-11-11 16:39:45",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking, Automate meeting notes and summaries, Data dashboards & business intelligence insights, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "manual data processing, creating efficient processes, effective communication ",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "pb9PWpB",
+                "Respondent ID": "2EajOLV",
+                "Submitted at": "2025-11-11 17:04:55",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "I don't know where to start",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Contract review\nResearch aid\n",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "D4yvxbq",
+                "Respondent ID": "44Jaz4r",
+                "Submitted at": "2025-11-11 17:35:04",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, I don't know where to start",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Compare insurance quotes, binders, proposals and policies to make sure the are no discrepancies.  Possibly interact with our systems to name and file documents.  Listen to telephone calls and transcribe creating actionable items.  Sending an email, confirming the details of the conversation.",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "Y5yo02J",
+                "Respondent ID": "44JaeNX",
+                "Submitted at": "2025-11-11 20:25:28",
+                "Age Range": "65 or older",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me, Provide context, background or examples to get better results",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 9,
+                "Concerns About AI in Workplace": "Client data privacy and security, People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "1. Billing process accuracy\n2. Developing supplemental applications for remarketing existing customers (would be very helpful if we could us AI for new customer applications).\n3. Creating difficult certificates of insurance (COIs)",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "b5G2MWo",
+                "Respondent ID": "gDda4Y1",
+                "Submitted at": "2025-11-11 23:29:22",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 9,
+                "Concerns About AI in Workplace": "People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses, Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Analyze and compare documents/policies faster, Data dashboards & business intelligence insights",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Policy checking policies against quotes/binders/information in our agency management system. Taking new information and being able to ingest into our system to build out agency management system and applications for underwriting purposes. ",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "b5GY0P2",
+                "Respondent ID": "RGMMPa4",
+                "Submitted at": "2025-11-12 13:56:38",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and summaries, Data dashboards & business intelligence insights, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Answer is the same as in the above question,. ",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "2E5Yla9",
+                "Respondent ID": "ZjEdG0v",
+                "Submitted at": "2025-11-14 13:13:45",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "Microsoft Copilot, ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 5,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, People might misuse it (cheating / shortcuts), Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Understanding of AI ethics, data security and best practices, Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "time consuming admin functions (non-client facing) to eliminate wasted time and overlap of duties\nCoordination of Data into a consolidated, useful and meaningful process for utilization in the day to day management of client accounts\nProcess and flow of client financial transactions, to invoicing, to receipt and reconciliation.  \n",
+                "Department Category": "Leadership"
+        },
+        {
+                "Submission ID": "ja29PaR",
+                "Respondent ID": "xXMV20E",
+                "Submitted at": "2025-11-11 16:24:20",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Speed",
+                "Department Category": "Production / Sales"
+        },
+        {
+                "Submission ID": "rjWrPQL",
+                "Respondent ID": "2EajLpA",
+                "Submitted at": "2025-11-11 16:27:52",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Several pilots across units",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses, Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Data dashboards & business intelligence insights, Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Increase revenue opportunities by providing ideas or information about current clients and prospects.  ",
+                "Department Category": "Production / Sales"
+        },
+        {
+                "Submission ID": "44dNNBO",
+                "Respondent ID": "68jDAKN",
+                "Submitted at": "2025-11-11 17:11:10",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Operationalized in standard workflows (with safeguards)",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Save time on admin, reporting & compliance documentation, Data dashboards & business intelligence insights",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Policy checking and coverage gap detection, processing applications, processing COI, and simple endorsement requests. ",
+                "Department Category": "Production / Sales"
+        },
+        {
+                "Submission ID": "2E5xQre",
+                "Respondent ID": "rjaDM8v",
+                "Submitted at": "2025-11-11 19:30:25",
+                "Age Range": "Prefer not to say",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me, Uploaded documents or pasted content for AI to analyze",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "It might replace jobs, Time required to learn new tools, Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Staff training: create materials & capture best practices, Automate meeting notes and action item tracking",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Helping me find which carriers we are appointed with have an appetite for the client's need I am trying to solve.  \n\n",
+                "Department Category": "Production / Sales"
+        },
+        {
+                "Submission ID": "QKyx1lg",
+                "Respondent ID": "rjaDXNX",
+                "Submitted at": "2025-11-11 20:11:18",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 5,
+                "Concerns About AI in Workplace": "I don't know where to start",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Enhance workflow, save time, reduce time it takes to perform menial task.",
+                "Department Category": "Production / Sales"
+        },
+        {
+                "Submission ID": "rjWrPx2",
+                "Respondent ID": "0QBVvrA",
+                "Submitted at": "2025-11-11 16:29:01",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini",
+                "Which of the following have you done when using AI tools": "I don't have any use cases for AI",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "It might replace jobs, People might misuse it (cheating / shortcuts), Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking, Write emails and communications faster, Automate meeting notes and summaries, Understanding of AI ethics, data security and best practices, Staff training: create materials & capture best practices, Analyze and compare documents/policies faster, Data dashboards & business intelligence insights",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Policy reviews, Client Overall Review, ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "PdyB56d",
+                "Respondent ID": "Pd1RYze",
+                "Submitted at": "2025-11-11 16:30:22",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Small pilot(s) in one area",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "Client data privacy and security, It might replace jobs",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and action item tracking, Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Help with revising emails to clients and write social media posts. ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "aQorY6E",
+                "Respondent ID": "QKeoY7G",
+                "Submitted at": "2025-11-11 16:30:25",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, Time required to learn new tools, Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Write emails and communications faster, Automate meeting notes and action item tracking",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "creating documents\n",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "kdxR6Kr",
+                "Respondent ID": "lbeaWLW",
+                "Submitted at": "2025-11-11 16:31:32",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini, Midjourney / DALL·E / Adobe Firefly",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, Created a process for verifying AI generated content, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Client data privacy and security, It might replace jobs, People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses, Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and action item tracking, Analyze and compare documents/policies faster, Save time on admin, reporting & compliance documentation, Automate meeting notes and summaries, Write emails and communications faster, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Improve efficiencies with Automations.  \nAccess to important data online not easily found.\nCleanup documents - formatting, grammatical/spelling errors/tone, etc. ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "J9YkAvY",
+                "Respondent ID": "Pd1RYkP",
+                "Submitted at": "2025-11-11 16:33:21",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Uploaded documents or pasted content for AI to analyze, I ask simple questions and edit what it gives me, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Several pilots across units",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and action item tracking, Write emails and communications faster, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Understanding of AI ethics, data security and best practices, Automate meeting notes and summaries",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "assistance with communication, organization of workflow ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "LZyMWAJ",
+                "Respondent ID": "ja6eW2Q",
+                "Submitted at": "2025-11-11 16:34:14",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, I ask simple questions and edit what it gives me, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "It might replace jobs, People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses, I don't know where to start",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Creating clear responses with explanation to clients.  Assists in identifying dwelling descriptions for quoting.",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "WOdpNzN",
+                "Respondent ID": "rjaDL9R",
+                "Submitted at": "2025-11-11 16:35:14",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini, Perplexity AI",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me, Uploaded documents or pasted content for AI to analyze",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 9,
+                "Concerns About AI in Workplace": "Time required to learn new tools, Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking, Write emails and communications faster, Automate meeting notes and summaries, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "-Analyze documents quicker and help find relevant info.\n-Create training tools and SOP for new hires. \n-Summarize meetings and take notes. ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "EkYbXW4",
+                "Respondent ID": "QKeoYN7",
+                "Submitted at": "2025-11-11 16:35:20",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, Uploaded documents or pasted content for AI to analyze",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Policy Checking; Professionalism in communication and emails; ease of application and ams processes",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "q4eEdJ8",
+                "Respondent ID": "9q9NvzG",
+                "Submitted at": "2025-11-11 16:36:49",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, Created a process for verifying AI generated content, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Client data privacy and security, Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster, Write emails and communications faster, Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Making renewal process smoother\nAnswering claim questions from the insureds by us uploading the policy jacket\n",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "obQVyzN",
+                "Respondent ID": "D4kqDrj",
+                "Submitted at": "2025-11-11 16:37:10",
+                "Age Range": "Under 25",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 9,
+                "Concerns About AI in Workplace": "It might replace jobs, People might misuse it (cheating / shortcuts), Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking, Write emails and communications faster, Automate meeting notes and summaries, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "I think AI can make things more standardized and efficient in the workplace/industry. For example, pulling a renewal report and uploading it and having AI sort through it and highlight the large increases, etc. This could help us identify problems beforehand. ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "ja29Bz6",
+                "Respondent ID": "RGMWJgP",
+                "Submitted at": "2025-11-11 16:42:25",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "None of these",
+                "Which of the following have you done when using AI tools": "I don't have any use cases for AI",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "I don't have enough experience with AI to answer this question\n",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "KYyBMyz",
+                "Respondent ID": "EkdqJEA",
+                "Submitted at": "2025-11-11 16:42:56",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "Google Gemini",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "I don't know where to start, People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "I really have no idea how AI would impact our department",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "vGbxBZg",
+                "Respondent ID": "lbealVv",
+                "Submitted at": "2025-11-11 16:49:15",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "I don't have any use cases for AI",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 5,
+                "Concerns About AI in Workplace": "Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Understanding of AI ethics, data security and best practices, Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Time, reporting ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "q4eEOVY",
+                "Respondent ID": "lbea0Ap",
+                "Submitted at": "2025-11-11 16:56:23",
+                "Age Range": "65 or older",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "access policy information to compile accurate certificate of insurance and evidence of insurance; access client information to develop various types of reporting",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "LZyMYqy",
+                "Respondent ID": "b5jZNlg",
+                "Submitted at": "2025-11-11 17:04:24",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 8,
+                "Concerns About AI in Workplace": "Client data privacy and security, Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Write emails and communications faster, Analyze and compare documents/policies faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Renewals",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "q4eEKK9",
+                "Respondent ID": "Ekdq8rB",
+                "Submitted at": "2025-11-11 17:07:49",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "benefits comparisons\n",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "ODyB8Ka",
+                "Respondent ID": "Gx9eqAQ",
+                "Submitted at": "2025-11-11 17:24:56",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "Google Gemini",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Tasks and calendar reminds.",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "2E5x27M",
+                "Respondent ID": "9q9NA5Y",
+                "Submitted at": "2025-11-11 19:19:27",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Created a process for verifying AI generated content, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Highlight/Summarize data on lengthy documents.",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "obQ0eBO",
+                "Respondent ID": "q4D5602",
+                "Submitted at": "2025-11-11 20:21:15",
+                "Age Range": "55-64",
+                "AI Tools You've Used or Are Familiar With": "Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Provide context, background or examples to get better results, I ask simple questions and edit what it gives me, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Rarely (once or twice ever)",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "It might replace jobs, Reliability or accuracy of AI responses, Cost or access to tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and summaries, Analyze and compare documents/policies faster, Save time on admin, reporting & compliance documentation, Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Reliability or accuracy of AI responses; inaccurate information",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "KYyPMQV",
+                "Respondent ID": "gDdajxD",
+                "Submitted at": "2025-11-11 20:59:42",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "I don't have any use cases for AI",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 9,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Data entry",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "zxvGPpk",
+                "Respondent ID": "LZ77pzl",
+                "Submitted at": "2025-11-12 13:52:17",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster, Analyze and compare documents/policies faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Documents being filed incorrectly and misspelled words and letters. ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "Bz5jOQN",
+                "Respondent ID": "pbyyO8V",
+                "Submitted at": "2025-11-12 13:58:52",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me, Provide context, background or examples to get better results",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "It might replace jobs, Client data privacy and security, Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Automate meeting notes and action item tracking, Automate meeting notes and summaries, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Efficiency",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "zxv1xlg",
+                "Respondent ID": "D4kkNaq",
+                "Submitted at": "2025-11-12 14:11:20",
+                "Age Range": "35–44",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze",
+                "Frequency of AI Tool Use": "Occasionally (1-2 times per month)",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Write emails and communications faster",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Extracting data from documents and uploading directly into Origami file. Improving outgoing letters and emails. Quicker analysis of policy documents.",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "ZjyZ6Re",
+                "Respondent ID": "EkddD0L",
+                "Submitted at": "2025-11-12 14:47:22",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "No use yet",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "I'm not concerned",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation, Automate meeting notes and action item tracking, Write emails and communications faster, Automate meeting notes and summaries, Data dashboards & business intelligence insights, Analyze and compare documents/policies faster, Staff training: create materials & capture best practices, Understanding of AI ethics, data security and best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "I believe that the implementation of AI could save all of us a lot of time by giving us information that we need to better serve our clients quickly",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "ja22BY9",
+                "Respondent ID": "Bzd7vl1",
+                "Submitted at": "2025-11-13 16:52:14",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Google Gemini, Microsoft Copilot",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me, Provide context, background or examples to get better results",
+                "Frequency of AI Tool Use": "Daily",
+                "Organizational AI Usage": "Several pilots across units",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Client data privacy and security, People might misuse it (cheating / shortcuts), Reliability or accuracy of AI responses",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Analyze and compare documents/policies faster, Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Trainings, editing, and organizing lectures ",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "eqPGzzk",
+                "Respondent ID": "D4kVxBb",
+                "Submitted at": "2025-11-14 13:30:48",
+                "Age Range": "25–34",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT, Perplexity AI, Runway / Pika Labs, Microsoft Copilot, Google Gemini",
+                "Which of the following have you done when using AI tools": "Uploaded documents or pasted content for AI to analyze, Provide context, background or examples to get better results, Asked follow-up questions to refine or improve AI's response, I ask simple questions and edit what it gives me",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 10,
+                "Concerns About AI in Workplace": "Client data privacy and security",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Save time on admin, reporting & compliance documentation",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Streamline workflow",
+                "Department Category": "Support / Account Management"
+        },
+        {
+                "Submission ID": "kdx4VLM",
+                "Respondent ID": "vGeNa14",
+                "Submitted at": "2025-11-14 15:05:23",
+                "Age Range": "45–54",
+                "AI Tools You've Used or Are Familiar With": "ChatGPT",
+                "Which of the following have you done when using AI tools": "I ask simple questions and edit what it gives me, Provide context, background or examples to get better results",
+                "Frequency of AI Tool Use": "Weekly",
+                "Organizational AI Usage": "Individual staff experimenting informally",
+                "How Comfortable are you with learning and using new digital tools (including AI) in your role today?": 7,
+                "Concerns About AI in Workplace": "Reliability or accuracy of AI responses, I don't know where to start, Time required to learn new tools",
+                "60-Day AI Priorities (Leadership/Personal Goals)": "Staff training: create materials & capture best practices",
+                "Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n": "Efficiency, creating training presentations",
+                "Department Category": "Support / Account Management"
+        }
+];
+
+        // Helper function to get filtered data
+        function getFilteredData() {
+            if (currentFilter === 'all') {
+                return surveyData;
+            }
+            return surveyData.filter(d => d['Department Category'] === currentFilter);
+        }
+
+        // Helper function to destroy all chart instances
+        function destroyAllCharts() {
+            Object.values(chartInstances).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            chartInstances = {};
+        }
+
+        // Helper function to show/hide charts based on filter
+        function updateChartVisibility() {
+            const deptContainer = document.getElementById('departmentContainer');
+            const freqByDeptContainer = document.getElementById('frequencyByDeptContainer');
+
+            if (currentFilter === 'all') {
+                // Show all charts when viewing all departments
+                deptContainer.classList.remove('hidden');
+                freqByDeptContainer.classList.remove('hidden');
+            } else {
+                // Hide department-specific charts when filtering by one department
+                deptContainer.classList.add('hidden');
+                freqByDeptContainer.classList.add('hidden');
+            }
+        }
+
+        // Initialize dashboard on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeDashboard();
+
+            // Set up department filter
+            const filterSelect = document.getElementById('departmentFilter');
+            filterSelect.addEventListener('change', (e) => {
+                currentFilter = e.target.value;
+                destroyAllCharts();
+                updateChartVisibility();
+                initializeDashboard();
+
+                // Update filter info
+                const filteredData = getFilteredData();
+                const filterInfo = document.getElementById('filterInfo');
+                if (currentFilter === 'all') {
+                    filterInfo.textContent = `Showing all ${filteredData.length} responses`;
+                } else {
+                    filterInfo.textContent = `Showing ${filteredData.length} responses`;
+                }
+            });
+
+            // Set initial filter info
+            document.getElementById('filterInfo').textContent = `Showing all ${surveyData.length} responses`;
+        });
+
+        function initializeDashboard() {
+            // Color palette - Professional blues inspired by R&I logo
+            const colors = {
+                primary: ['#2B4C7E', '#4A6FA5', '#6B8AB8', '#8BA5CB', '#ABC0DE', '#E8EEF5'],
+                accent: '#2B4C7E',
+                neutral: ['#6B7280', '#9CA3AF', '#D1D5DB', '#E5E7EB']
+            };
+
+            Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif';
+            Chart.defaults.font.size = 13;
+
+            // Update stats
+            updateStats();
+
+            // Process and render charts (only render if not hidden)
+            renderUsageFrequency(colors);
+            if (currentFilter === 'all') {
+                renderFrequencyByDept(colors);
+                renderDepartments(colors);
+            }
+            renderFrequencyByAge(colors);
+            renderAgeRanges(colors);
+            renderComfortLevels(colors);
+            renderConcerns(colors);
+            renderPriorities(colors);
+            renderTools(colors);
+            renderOrgUsage(colors);
+            renderInsuranceThemes(colors);
+        }
+
+        function updateStats() {
+            const data = getFilteredData();
+            document.getElementById('totalResponses').textContent = data.length;
+
+            // Calculate average comfort level
+            const comfortLevels = data.map(d => parseInt(d['How Comfortable are you with learning and using new digital tools (including AI) in your role today?']));
+            const avgComfort = (comfortLevels.reduce((a, b) => a + b, 0) / comfortLevels.length).toFixed(1);
+            document.getElementById('avgComfort').textContent = avgComfort;
+
+            // Calculate daily users percentage
+            const dailyUsers = data.filter(d => d['Frequency of AI Tool Use'] === 'Daily').length;
+            const dailyPct = Math.round((dailyUsers / data.length) * 100);
+            document.getElementById('dailyUsers').textContent = dailyPct + '%';
+
+            // Calculate weekly users percentage
+            const weeklyUsers = data.filter(d => d['Frequency of AI Tool Use'] === 'Weekly').length;
+            const weeklyPct = Math.round((weeklyUsers / data.length) * 100);
+            document.getElementById('weeklyUsers').textContent = weeklyPct + '%';
+        }
+
+        function renderUsageFrequency(colors) {
+            const data = getFilteredData();
+            const freq = {};
+            data.forEach(d => {
+                const f = d['Frequency of AI Tool Use'];
+                freq[f] = (freq[f] || 0) + 1;
+            });
+
+            chartInstances['usageFrequencyChart'] = new Chart(document.getElementById('usageFrequencyChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(freq),
+                    datasets: [{
+                        data: Object.values(freq),
+                        backgroundColor: [colors.accent, colors.primary[1], colors.primary[2], colors.primary[3]],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderFrequencyByDept(colors) {
+            const data = getFilteredData();
+
+            // Get unique departments and frequencies
+            const departments = [...new Set(data.map(d => d['Department Category']))];
+            const frequencies = ['Daily', 'Weekly', 'Occasionally (1-2 times per month)', 'Rarely (once or twice ever)'];
+
+            // Create datasets for each frequency
+            const datasets = frequencies.map((freq, index) => {
+                const freqData = departments.map(dept => {
+                    return data.filter(d => d['Department Category'] === dept && d['Frequency of AI Tool Use'] === freq).length;
+                });
+
+                return {
+                    label: freq,
+                    data: freqData,
+                    backgroundColor: colors.primary[index % colors.primary.length],
+                    borderRadius: 4,
+                    borderWidth: 0
+                };
+            });
+
+            chartInstances['frequencyByDeptChart'] = new Chart(document.getElementById('frequencyByDeptChart'), {
+                type: 'bar',
+                data: {
+                    labels: departments,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: false
+                        },
+                        y: {
+                            stacked: false,
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderFrequencyByAge(colors) {
+            const data = getFilteredData();
+
+            // Get unique age ranges and frequencies
+            const ageRanges = [...new Set(data.map(d => d['Age Range']).filter(age => age !== 'Prefer not to say'))].sort();
+            const frequencies = ['Daily', 'Weekly', 'Occasionally (1-2 times per month)', 'Rarely (once or twice ever)'];
+
+            // Create datasets for each frequency
+            const datasets = frequencies.map((freq, index) => {
+                const freqData = ageRanges.map(age => {
+                    return data.filter(d => d['Age Range'] === age && d['Frequency of AI Tool Use'] === freq).length;
+                });
+
+                return {
+                    label: freq,
+                    data: freqData,
+                    backgroundColor: colors.primary[index % colors.primary.length],
+                    borderRadius: 4,
+                    borderWidth: 0
+                };
+            });
+
+            chartInstances['frequencyByAgeChart'] = new Chart(document.getElementById('frequencyByAgeChart'), {
+                type: 'bar',
+                data: {
+                    labels: ageRanges,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: false
+                        },
+                        y: {
+                            stacked: false,
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDepartments(colors) {
+            const data = getFilteredData();
+            const dept = {};
+            data.forEach(d => {
+                const f = d['Department Category'];
+                dept[f] = (dept[f] || 0) + 1;
+            });
+
+            chartInstances['departmentChart'] = new Chart(document.getElementById('departmentChart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(dept),
+                    datasets: [{
+                        data: Object.values(dept),
+                        backgroundColor: [colors.accent, colors.primary[1], colors.primary[2]],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderAgeRanges(colors) {
+            const data = getFilteredData();
+            const ages = {};
+            data.forEach(d => {
+                const age = d['Age Range'];
+                if (age !== 'Prefer not to say') {
+                    ages[age] = (ages[age] || 0) + 1;
+                }
+            });
+
+            const sorted = Object.entries(ages).sort((a, b) => b[1] - a[1]);
+
+            chartInstances['ageChart'] = new Chart(document.getElementById('ageChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(a => a[0]),
+                    datasets: [{
+                        label: 'Respondents',
+                        data: sorted.map(a => a[1]),
+                        backgroundColor: colors.accent,
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderComfortLevels(colors) {
+            const data = getFilteredData();
+            const levels = {};
+            data.forEach(d => {
+                const level = d['How Comfortable are you with learning and using new digital tools (including AI) in your role today?'];
+                levels[level] = (levels[level] || 0) + 1;
+            });
+
+            const sorted = Object.entries(levels).sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+
+            chartInstances['comfortChart'] = new Chart(document.getElementById('comfortChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(c => `Level ${c[0]}`),
+                    datasets: [{
+                        label: 'Respondents',
+                        data: sorted.map(c => c[1]),
+                        backgroundColor: colors.primary[1],
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderConcerns(colors) {
+            const data = getFilteredData();
+            const concerns = {};
+
+            // Helper function to normalize concern text
+            const normalizeConcern = (text) => {
+                // Capitalize first letter for consistency
+                return text.charAt(0).toUpperCase() + text.slice(1);
+            };
+
+            data.forEach(d => {
+                const c = d['Concerns About AI in Workplace'].split(',');
+                c.forEach(concern => {
+                    const trimmed = concern.trim();
+                    if (trimmed) {
+                        const normalized = normalizeConcern(trimmed);
+                        concerns[normalized] = (concerns[normalized] || 0) + 1;
+                    }
+                });
+            });
+
+            const sorted = Object.entries(concerns).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+            chartInstances['concernsChart'] = new Chart(document.getElementById('concernsChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(c => c[0]),
+                    datasets: [{
+                        label: 'Mentions',
+                        data: sorted.map(c => c[1]),
+                        backgroundColor: colors.accent,
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPriorities(colors) {
+            const data = getFilteredData();
+            const priorities = {};
+
+            // Helper function to normalize priority text
+            const normalizePriority = (text) => {
+                // Capitalize first letter for consistency
+                return text.charAt(0).toUpperCase() + text.slice(1);
+            };
+
+            data.forEach(d => {
+                const p = d['60-Day AI Priorities (Leadership/Personal Goals)'].split(',');
+                p.forEach(priority => {
+                    const trimmed = priority.trim();
+                    if (trimmed) {
+                        const normalized = normalizePriority(trimmed);
+                        priorities[normalized] = (priorities[normalized] || 0) + 1;
+                    }
+                });
+            });
+
+            const sorted = Object.entries(priorities).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+            chartInstances['prioritiesChart'] = new Chart(document.getElementById('prioritiesChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(p => {
+                        const label = p[0];
+                        return label.length > 50 ? label.substring(0, 50) + '...' : label;
+                    }),
+                    datasets: [{
+                        label: 'Mentions',
+                        data: sorted.map(p => p[1]),
+                        backgroundColor: colors.primary[1],
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTools(colors) {
+            const data = getFilteredData();
+            const tools = {};
+            data.forEach(d => {
+                const t = d["AI Tools You've Used or Are Familiar With"].split(',');
+                t.forEach(tool => {
+                    const trimmed = tool.trim();
+                    if (trimmed && trimmed !== 'None of these') {
+                        // Simplify tool names
+                        if (trimmed.includes('ChatGPT')) tools['ChatGPT'] = (tools['ChatGPT'] || 0) + 1;
+                        else if (trimmed.includes('Microsoft Copilot')) tools['Microsoft Copilot'] = (tools['Microsoft Copilot'] || 0) + 1;
+                        else if (trimmed.includes('Google Gemini')) tools['Google Gemini'] = (tools['Google Gemini'] || 0) + 1;
+                        else if (trimmed.includes('Perplexity')) tools['Perplexity AI'] = (tools['Perplexity AI'] || 0) + 1;
+                        else if (trimmed.includes('Midjourney') || trimmed.includes('DALL')) tools['Image Gen'] = (tools['Image Gen'] || 0) + 1;
+                        else if (trimmed.includes('Runway') || trimmed.includes('Pika')) tools['Video Gen'] = (tools['Video Gen'] || 0) + 1;
+                    }
+                });
+            });
+
+            const sorted = Object.entries(tools).sort((a, b) => b[1] - a[1]);
+
+            chartInstances['toolsChart'] = new Chart(document.getElementById('toolsChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(t => t[0]),
+                    datasets: [{
+                        label: 'Users',
+                        data: sorted.map(t => t[1]),
+                        backgroundColor: colors.accent,
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderOrgUsage(colors) {
+            const data = getFilteredData();
+            const usage = {};
+            data.forEach(d => {
+                const u = d['Organizational AI Usage'];
+                usage[u] = (usage[u] || 0) + 1;
+            });
+
+            chartInstances['orgUsageChart'] = new Chart(document.getElementById('orgUsageChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(usage),
+                    datasets: [{
+                        data: Object.values(usage),
+                        backgroundColor: [colors.accent, colors.primary[1], colors.primary[2], colors.primary[3]],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderInsuranceThemes(colors) {
+            const data = getFilteredData();
+            const themes = {
+                'Policy Checking & Comparison': 0,
+                'COI & Certificates': 0,
+                'Document Analysis': 0,
+                'Email & Communication': 0,
+                'Workflow Efficiency': 0,
+                'Renewal Processing': 0,
+                'Data & Reporting': 0,
+                'Training Materials': 0,
+                'Application Processing': 0,
+                'Quote Comparison': 0
+            };
+
+            data.forEach(d => {
+                const response = d['Name no more than three problems you believe AI can meaningfully solve in your work, organization, or industry\n'].toLowerCase();
+
+                if (response.includes('policy') || response.includes('policies')) themes['Policy Checking & Comparison']++;
+                if (response.includes('coi') || response.includes('certificate')) themes['COI & Certificates']++;
+                if (response.includes('document') || response.includes('analyze')) themes['Document Analysis']++;
+                if (response.includes('email') || response.includes('communication')) themes['Email & Communication']++;
+                if (response.includes('workflow') || response.includes('efficiency') || response.includes('process')) themes['Workflow Efficiency']++;
+                if (response.includes('renewal')) themes['Renewal Processing']++;
+                if (response.includes('data') || response.includes('report')) themes['Data & Reporting']++;
+                if (response.includes('training')) themes['Training Materials']++;
+                if (response.includes('application')) themes['Application Processing']++;
+                if (response.includes('quote')) themes['Quote Comparison']++;
+            });
+
+            const sorted = Object.entries(themes).sort((a, b) => b[1] - a[1]).filter(t => t[1] > 0);
+
+            chartInstances['themesChart'] = new Chart(document.getElementById('themesChart'), {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(t => t[0]),
+                    datasets: [{
+                        label: 'Mentions',
+                        data: sorted.map(t => t[1]),
+                        backgroundColor: colors.accent,
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

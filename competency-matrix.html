@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk & Insurance Consultants - AI Competency Matrix Assessment</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #ffffff;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 3px solid #2B4C7E;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 300px;
+            height: auto;
+        }
+
+        h1 {
+            color: #2B4C7E;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .assessment-summary {
+            background: #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            border: 2px solid #2B4C7E;
+            text-align: center;
+        }
+
+        .assessment-summary h2 {
+            color: #2B4C7E;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .assessment-summary p {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .chart-section {
+            background: #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-container {
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .swim-lanes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .swim-lane-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #2B4C7E;
+        }
+
+        .swim-lane-card h3 {
+            color: #2B4C7E;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .level-indicator {
+            background: #2B4C7E;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .evidence-list {
+            margin-top: 15px;
+        }
+
+        .evidence-list li {
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+
+        .level-definitions {
+            background: #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .level-definitions h2 {
+            color: #2B4C7E;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2B4C7E;
+        }
+
+        .level-def {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .level-def h4 {
+            color: #2B4C7E;
+            margin-bottom: 8px;
+        }
+
+        .nav-links {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 10px 20px;
+            background: #2B4C7E;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .nav-links a:hover {
+            background: #1a2f4f;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #2B4C7E;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .back-link:hover {
+            background: #1a2f4f;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 20px 15px;
+            }
+
+            .logo-container img {
+                max-width: 200px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .subtitle {
+                font-size: 0.9em;
+            }
+
+            .assessment-summary {
+                padding: 20px 15px;
+            }
+
+            .assessment-summary h2 {
+                font-size: 1.3em;
+            }
+
+            .chart-section {
+                padding: 20px 15px;
+            }
+
+            .swim-lane-card {
+                padding: 20px 15px;
+            }
+
+            .level-definitions {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="assets/images/logo.png" alt="Risk & Insurance Consultants Logo">
+            </div>
+            <h1>AI Competency Matrix Assessment</h1>
+            <p class="subtitle">RUDI Framework Evaluation - November 2025</p>
+        </header>
+
+        <div class="nav-links">
+            <a href="index.html">← Back to Survey Dashboard</a>
+            <a href="insights.html">Key Insights</a>
+        </div>
+
+        <div class="assessment-summary">
+            <h2>Overall Assessment: Beginner with Strong Foundation</h2>
+            <p>Non-Technical Team Ready for Structured AI Adoption</p>
+        </div>
+
+        <div class="chart-section">
+            <h2 style="color: #2B4C7E; font-size: 1.5em; margin-bottom: 25px; text-align: center;">Current Competency Levels</h2>
+            <div class="chart-container">
+                <canvas id="competencyRadar"></canvas>
+            </div>
+            <p style="text-align: center; color: #666; margin-top: 20px;">
+                Scale: 1 = No Exposure, 2 = Pre-Beginner, 3 = Beginner, 4 = Intermediate, 5 = Advanced
+            </p>
+        </div>
+
+        <div class="swim-lanes">
+            <div class="swim-lane-card">
+                <h3>Conceptual Understanding</h3>
+                <div class="level-indicator">Beginner to Intermediate (2.75/5)</div>
+                <p style="margin-bottom: 15px;">Understanding what AI is and how it works at a high level.</p>
+
+                <strong>Evidence from Survey:</strong>
+                <ul class="evidence-list">
+                    <li>Exceptionally high comfort level (8.7/10) indicates familiarity and confidence</li>
+                    <li>Concerns about "reliability/accuracy" (60%) reveal awareness of AI limitations</li>
+                    <li>Limited tool variety (90% ChatGPT, 55% Copilot) suggests narrow understanding of AI ecosystem</li>
+                    <li>Understanding that AI excels at admin/documentation tasks shows practical comprehension</li>
+                </ul>
+
+                <strong style="display: block; margin-top: 15px;">Next Level:</strong>
+                <p>Move to Intermediate by understanding training data, model differences, bias sources, and appropriate use case selection.</p>
+            </div>
+
+            <div class="swim-lane-card">
+                <h3>Operational Skills</h3>
+                <div class="level-indicator">Beginner (3/5)</div>
+                <p style="margin-bottom: 15px;">Knowing how to use AI tools effectively in daily work.</p>
+
+                <strong>Evidence from Survey:</strong>
+                <ul class="evidence-list">
+                    <li>67.5% using AI at least weekly (35% daily, 32.5% weekly) = strong regular usage</li>
+                    <li>Multiple diverse use cases identified across insurance workflows</li>
+                    <li>57.5% actively experimenting informally - grassroots adoption happening</li>
+                    <li>Clear priorities: admin/reporting (57.5%), document analysis (50%), email writing (42.5%)</li>
+                </ul>
+
+                <strong style="display: block; margin-top: 15px;">Next Level:</strong>
+                <p>Move to Intermediate by expanding tool knowledge, developing power-user prompting skills, and creating consistent AI-enhanced workflows for insurance tasks.</p>
+            </div>
+
+            <div class="swim-lane-card">
+                <h3>Governance & Ethics</h3>
+                <div class="level-indicator">Pre-Beginner to Beginner (2.25/5)</div>
+                <p style="margin-bottom: 15px;">Having systems and policies for responsible AI use.</p>
+
+                <strong>Evidence from Survey:</strong>
+                <ul class="evidence-list">
+                    <li>57.5% "individual staff experimenting informally" - no organizational framework in place</li>
+                    <li>High awareness of risks: client data privacy (40%), misuse concerns (32.5%)</li>
+                    <li>Can identify key concerns appropriate for insurance industry handling sensitive data</li>
+                    <li>No formal policies mentioned, but understanding of what needs protection</li>
+                </ul>
+
+                <strong style="display: block; margin-top: 15px;">Next Level:</strong>
+                <p>Move to Beginner/Intermediate by establishing clear AI usage policies, data handling guidelines, verification workflows, and creating "safe zones" for experimentation.</p>
+            </div>
+        </div>
+
+        <div class="level-definitions">
+            <h2>RUDI AI Literacy Framework - Level Definitions</h2>
+            <p style="margin-bottom: 20px; color: #666;">For Non-Technical Users (Insurance Professionals, Admins, Managers)</p>
+
+            <div class="level-def">
+                <h4>Level 1: No Exposure</h4>
+                <p><strong>Conceptual:</strong> Has never heard of generative AI.<br>
+                <strong>Operational:</strong> Has never opened an AI tool.<br>
+                <strong>Governance:</strong> Has no awareness of AI risks.</p>
+            </div>
+
+            <div class="level-def">
+                <h4>Level 2: Pre-Beginner</h4>
+                <p><strong>Conceptual:</strong> Has heard the term "AI," maybe ChatGPT, but cannot explain it.<br>
+                <strong>Operational:</strong> Can open ChatGPT but doesn't know what to type.<br>
+                <strong>Governance:</strong> Knows AI may be biased, but no idea how.</p>
+            </div>
+
+            <div class="level-def">
+                <h4>Level 3: Beginner</h4>
+                <p><strong>Conceptual:</strong> Can describe AI as "a tool that generates text/images."<br>
+                <strong>Operational:</strong> Can try basic prompts ("Write an email…"), recognizes when output is off.<br>
+                <strong>Governance:</strong> Can name risks: privacy, misinformation, bias.</p>
+            </div>
+
+            <div class="level-def">
+                <h4>Level 4: Intermediate</h4>
+                <p><strong>Conceptual:</strong> Understands basics: training data, bias, why outputs vary.<br>
+                <strong>Operational:</strong> Uses AI for work tasks (policy analysis, emails, reports); knows how to cross-check outputs.<br>
+                <strong>Governance:</strong> Knows organizational policies, applies them (e.g., not inputting client PII without encryption).</p>
+            </div>
+
+            <div class="level-def">
+                <h4>Level 5: Advanced</h4>
+                <p><strong>Conceptual:</strong> Can critically discuss AI's role in insurance, ethics, and limitations.<br>
+                <strong>Operational:</strong> Designs AI-enhanced insurance workflows, mentors peers in safe usage.<br>
+                <strong>Governance:</strong> Leads conversations on AI policy, ethics, and adoption within the organization.</p>
+            </div>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 25px; border-radius: 8px; border-left: 4px solid #2B4C7E; margin-bottom: 30px;">
+            <h3 style="color: #2B4C7E; margin-bottom: 15px;">Key Opportunities for Growth</h3>
+            <ol style="margin-left: 20px;">
+                <li style="margin-bottom: 10px;"><strong>Conceptual Development:</strong> Provide education on AI fundamentals specific to insurance use cases - understanding how AI handles policy documents, what it can/cannot verify, and when human review is critical.</li>
+                <li style="margin-bottom: 10px;"><strong>Operational Excellence:</strong> Expand tool awareness beyond ChatGPT/Copilot to insurance-specific AI solutions. Develop power-user skills for document analysis, policy comparison, and certificate generation.</li>
+                <li style="margin-bottom: 10px;"><strong>Governance Foundation:</strong> Establish clear AI usage policies addressing client data privacy, verification workflows for accuracy, and guidelines on appropriate vs. inappropriate use cases for sensitive insurance information.</li>
+                <li style="margin-bottom: 10px;"><strong>Leverage Informal Experimentation:</strong> Surface and document the successful approaches from the 57.5% experimenting informally. Learn from what's working and formalize it across Support & Account Management (your largest user base).</li>
+                <li style="margin-bottom: 10px;"><strong>Build Verification Systems:</strong> Create processes for checking AI output to address the top concern (reliability/accuracy at 60%). Implement "human-in-the-loop" workflows for critical insurance documents.</li>
+            </ol>
+        </div>
+
+        <div style="background: #ffffff; padding: 25px; border-radius: 8px; border: 2px solid #2B4C7E; margin-bottom: 30px;">
+            <h3 style="color: #2B4C7E; margin-bottom: 15px;">Assessment Methodology</h3>
+            <p style="margin-bottom: 15px;">This competency assessment is based on the RUDI AI Literacy Framework, which evaluates AI readiness across three dimensions:</p>
+            <ul style="margin-left: 20px;">
+                <li style="margin-bottom: 8px;"><strong>Conceptual:</strong> What people understand about AI conceptually</li>
+                <li style="margin-bottom: 8px;"><strong>Operational:</strong> How people use AI tools in practice</li>
+                <li style="margin-bottom: 8px;"><strong>Governance:</strong> Whether responsible use frameworks exist</li>
+            </ul>
+            <p style="margin-top: 15px;">Scores are derived from survey responses including comfort levels, usage frequency, tool awareness, identified concerns, and organizational AI adoption patterns.</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="index.html" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        // Create radar chart showing competency levels
+        const ctx = document.getElementById('competencyRadar').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Conceptual Understanding', 'Operational Skills', 'Governance & Ethics'],
+                datasets: [{
+                    label: 'Current Level',
+                    data: [2.75, 3, 2.25],
+                    backgroundColor: 'rgba(43, 76, 126, 0.2)',
+                    borderColor: '#2B4C7E',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#2B4C7E',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                },
+                {
+                    label: 'Target: Intermediate',
+                    data: [4, 4, 4],
+                    backgroundColor: 'rgba(107, 114, 128, 0.1)',
+                    borderColor: '#6B7280',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: '#6B7280',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 5,
+                        ticks: {
+                            stepSize: 1,
+                            callback: function(value) {
+                                const labels = ['', 'No Exposure', 'Pre-Beginner', 'Beginner', 'Intermediate', 'Advanced'];
+                                return labels[value] || value;
+                            },
+                            font: {
+                                size: 11
+                            }
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            color: '#333'
+                        },
+                        grid: {
+                            color: '#e0e0e0'
+                        },
+                        angleLines: {
+                            color: '#e0e0e0'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 13
+                            },
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const labels = ['No Exposure', 'Pre-Beginner', 'Beginner', 'Intermediate', 'Advanced'];
+                                const value = context.parsed.r;
+                                const levelIndex = Math.round(value);
+                                return context.dataset.label + ': ' + value + ' (' + labels[levelIndex - 1] + ')';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
